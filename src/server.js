@@ -1,11 +1,12 @@
-import { access, mkdir, readFile, readdir, rename, rm, unlink, writeFile } from 'node:fs/promises'
+import { createLeafLogs } from './log.js'
+import { access, open, mkdir, readFile, readdir, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { createStorage } from './core.js'
+import { createStorage, artifactPath } from './core.js'
+
+export { createStorage } from './core.js'
 
 let temporaryId = 0
-
-function createPath(root, path) { return join(root, path) }
 
 /** Initialize an isolated server disk and return its operation interface. */
 export async function init(options = {}) {
@@ -34,12 +35,12 @@ export async function init(options = {}) {
         }
 
         if (operation === 'list') {
-            const directory = path ? createPath(root, path) : root
+            const directory = path ?? root
             try { return await readdir(directory) }
             catch (error) { if (error.code === 'ENOENT') return []; throw error }
         }
 
-        const file = createPath(root, path)
+        const file = path
         if (operation === 'read') return await readFile(file, 'utf8')
         if (operation === 'write') {
             await ensureDirectory(dirname(file))
@@ -62,7 +63,26 @@ export async function init(options = {}) {
         catch (error) { if (error.code === 'ENOENT') return false; throw error }
     }
 
-    return createStorage(accessDisk, options)
+    function resolvePath(request) {
+        const path = artifactPath(request)
+        if (path === undefined) return undefined
+        const base = request.kind === 'file' || request.kind === 'directory' ? root : resolve(request.path ?? root)
+        return join(base, path)
+    }
+    const logs = createLeafLogs(accessDisk, resolvePath, async (path, position, length) => {
+        const file = await open(path, 'r')
+        try {
+            const data = Buffer.alloc(length)
+            let read = 0
+            while (read < length) {
+                const { bytesRead } = await file.read(data, read, length - read, position + read)
+                if (!bytesRead) throw new Error('Incomplete leaf log record')
+                read += bytesRead
+            }
+            return data.toString('utf8')
+        } finally { await file.close() }
+    })
+    return createStorage(accessDisk, { ...options, resolvePath, logs })
 }
 
 export default { init }

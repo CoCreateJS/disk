@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "records": 10000,
+  "queueAcceptanceMs": 251.546084,
+  "logReadyMs": 497.64840100000004,
+  "individualFileMaterializationMs": 3409.112295,
+  "totalMs": 3906.7606960000003,
+  "logBytes": 1076672,
+  "logRecords": 10000,
+  "protectedQueueAfterLog": 0,
+  "completedLeafFiles": 10000,
+  "memory": {
+    "initial": {
+      "rss": 48533504,
+      "heapTotal": 6533120,
+      "heapUsed": 4906064,
+      "external": 1928258,
+      "arrayBuffers": 137919
+    },
+    "logReady": {
+      "rss": 113160192,
+      "heapTotal": 57171968,
+      "heapUsed": 38609704,
+      "external": 4275509,
+      "arrayBuffers": 2424587
+    },
+    "completed": {
+      "rss": 116125696,
+      "heapTotal": 57733120,
+      "heapUsed": 30000480,
+      "external": 2828245,
+      "arrayBuffers": 977323
+    }
+  },
+  "notes": "Synthetic single-primary Disk workload. Log-ready is not fsync durability. Memory samples are not peaks; no GC was forced."
+}
