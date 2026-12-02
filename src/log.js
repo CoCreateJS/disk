@@ -51,7 +51,8 @@ export function createLeafLogs(access, resolvePath, readRange) {
             if (previous.remaining.length) {
                 const bytes = encoder.encode(await access({ operation: 'read', kind: 'file' }, previousPath))
                 for (const entry of previous.leaves.values()) if (!replacements.has(entry.uuid)) {
-                    entries.push({ uuid: entry.uuid, operation: entry.operation, length: entry.length })
+                    entries.push({ uuid: entry.uuid, operation: entry.operation, length: entry.length,
+                        ...(entry.persistenceGeneration === undefined ? {} : { persistenceGeneration: entry.persistenceGeneration }) })
                     contents.push(decoder.decode(bytes.subarray(entry.position, entry.position + entry.length)))
                 }
             }
@@ -59,7 +60,8 @@ export function createLeafLogs(access, resolvePath, readRange) {
                 const data = leaf.operation === 'delete' ? '' : typeof leaf.data === 'string' ? leaf.data
                     : ArrayBuffer.isView(leaf.data) || leaf.data instanceof ArrayBuffer ? decoder.decode(leaf.data)
                     : (() => { throw new TypeError('Harvest logs require serialized text or byte leaves') })()
-                entries.push({ uuid: leaf.uuid, operation: leaf.operation, length: encoder.encode(data).length })
+                entries.push({ uuid: leaf.uuid, operation: leaf.operation, length: encoder.encode(data).length,
+                    ...(leaf.persistenceGeneration === undefined ? {} : { persistenceGeneration: leaf.persistenceGeneration }) })
                 contents.push(data)
             }
             const text = JSON.stringify(entries) + '\n' + contents.join('')
@@ -74,7 +76,8 @@ export function createLeafLogs(access, resolvePath, readRange) {
             state.writing = (async () => {
                 const batch = state.remaining.slice(state.cursor, state.cursor + batchSize)
                 const results = await Promise.allSettled(batch.map(async entry => {
-                    const leaf = { ...request, kind: 'leaf', uuid: entry.uuid, operation: entry.operation }
+                    const leaf = { ...request, kind: 'leaf', uuid: entry.uuid, operation: entry.operation,
+                        ...(entry.persistenceGeneration === undefined ? {} : { persistenceGeneration: entry.persistenceGeneration }) }
                     if (entry.operation !== 'delete') leaf.data = await readRange(path, entry.position, entry.length)
                     await access(leaf, resolvePath(leaf))
                 }))

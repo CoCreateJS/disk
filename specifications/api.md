@@ -21,6 +21,16 @@ storage state.
 | `onError` | `console.error` | `console.error` | Adapter-owned `(error, request)` reporting for failed writes/deletes. |
 | `concurrency` | `16` | `16` | Maximum in-flight writes/deletes per Disk instance. |
 | `directory` | `~/.cocreate/db` | `CoCreateDB` | Root directory for this disk instance. Browser paths are relative to OPFS. |
+| `bucket` / `buckets` / `bucketTargets` | Disabled | Not supported | Node-only optional Bucket replication config; enables the `createPersistence` wrapper. |
+
+When configured, Disk remains the first stage and completed local logical
+`config`, `branch`, and materialized `leaf` writes/deletes enter a separate,
+debounced Bucket queue. The wrapper exposes the same `execute`, `queue`, and
+`errors` members plus `bucketQueue` and `bucketStatus`. Bucket targets can be
+provided as an array or resolved per request/organization. Remote reads are
+fallback reads after a local miss and are cached locally. This queue is
+instance-local; it does not coordinate cross-process concurrency or cancel an
+already in-flight remote request. `clear` affects local Disk only.
 
 ## Execute request
 

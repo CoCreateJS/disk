@@ -1,0 +1,102 @@
+{
+  "status": "passed",
+  "benchmark": "standalone-disk-efs-range-lifecycle",
+  "recordsPerMount": 2000,
+  "concurrency": 16,
+  "mountsTested": 2,
+  "notes": "Direct @cocreate/disk calls; no CoCreateDB. Range reads are verified before individual leaf files exist; all writes, updates, and deletes are awaited with Disk.idle().",
+  "results": [
+    {
+      "mountRoot": "/mnt/efs/db",
+      "fileSystemRoot": "/mnt/efs/db/CoCreateDB/benchmarks/efs-direct-disk-2026-11-30T01-55-13-259Z/mount-1",
+      "organizationId": "efs-direct-2026-11-30T01-55-13-259Z-org-1",
+      "recordsSubmitted": 2000,
+      "primaryTrees": 3,
+      "writeEnqueueMs": 101.97322,
+      "harvestToLogMs": 219.455191,
+      "rangeReads": [
+        {
+          "primary": "primary-1",
+          "uuid": "record-00000000",
+          "sequence": 0,
+          "logBytes": 1028297,
+          "readMs": 2.4766970000000015,
+          "resultBytes": 1361
+        },
+        {
+          "primary": "primary-2",
+          "uuid": "record-00000001",
+          "sequence": 1,
+          "logBytes": 1028444,
+          "readMs": 55.043205,
+          "resultBytes": 1361
+        },
+        {
+          "primary": "primary-3",
+          "uuid": "record-00000002",
+          "sequence": 2,
+          "logBytes": 1026875,
+          "readMs": 4.6317679999999655,
+          "resultBytes": 1361
+        }
+      ],
+      "materializeToLeafFilesMs": 20862.810664,
+      "materializedLeafFiles": 2000,
+      "readAllFilesMs": 1395.336940000001,
+      "updatedRecords": 200,
+      "updateAndIdleMs": 892.4823680000009,
+      "deletedRecords": 200,
+      "deleteAndIdleMs": 290.04482700000153,
+      "finalLeafFiles": 1800,
+      "finalDiskQueueGroups": 0,
+      "finalDiskErrors": 0,
+      "elapsedMs": 24242.757181
+    },
+    {
+      "mountRoot": "/home/ubuntu/Dev/CoCreateJS/modules/db/efs",
+      "fileSystemRoot": "/home/ubuntu/Dev/CoCreateJS/modules/db/efs/CoCreateDB/benchmarks/efs-direct-disk-2026-11-30T01-55-13-259Z/mount-2",
+      "organizationId": "efs-direct-2026-11-30T01-55-13-259Z-org-2",
+      "recordsSubmitted": 2000,
+      "primaryTrees": 3,
+      "writeEnqueueMs": 76.9511059999968,
+      "harvestToLogMs": 389.03692299999966,
+      "rangeReads": [
+        {
+          "primary": "primary-1",
+          "uuid": "record-00000000",
+          "sequence": 0,
+          "logBytes": 1028297,
+          "readMs": 4.263793000001897,
+          "resultBytes": 1361
+        },
+        {
+          "primary": "primary-2",
+          "uuid": "record-00000001",
+          "sequence": 1,
+          "logBytes": 1028444,
+          "readMs": 273.93827600000077,
+          "resultBytes": 1361
+        },
+        {
+          "primary": "primary-3",
+          "uuid": "record-00000002",
+          "sequence": 2,
+          "logBytes": 1026875,
+          "readMs": 43.5192790000001,
+          "resultBytes": 1361
+        }
+      ],
+      "materializeToLeafFilesMs": 89317.11265200001,
+      "materializedLeafFiles": 2000,
+      "readAllFilesMs": 4564.264202999999,
+      "updatedRecords": 200,
+      "updateAndIdleMs": 3610.6340370000107,
+      "deletedRecords": 200,
+      "deleteAndIdleMs": 1203.7582870000042,
+      "finalLeafFiles": 1800,
+      "finalDiskQueueGroups": 0,
+      "finalDiskErrors": 0,
+      "elapsedMs": 100952.70625300001
+    }
+  ]
+}

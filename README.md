@@ -27,6 +27,49 @@ The package's conditional exports select the server or browser implementation.
 Explicit `@cocreate/disk/server` and `@cocreate/disk/client` imports are also
 available.
 
+## CoCreate Persistence with Bucket replication
+
+The Node adapter can optionally mirror completed local writes and deletes to
+one or more S3-compatible bucket targets. Disk remains the first persistence
+stage: its existing queue, priority handling, and leaf-log materialization run
+first. Each logical file is offered to the Bucket queue after its local file
+write completes. Bucket writes are debounced and bounded per process; targets
+for one organization are written in parallel.
+
+```js
+const persistence = await Disk.init({
+    directory: '/var/lib/cocreate/db',
+    bucket: {
+        debounceMs: 2000,
+        retryMs: 3000,
+        concurrency: 4,
+        targets: request => bucketTargetsFor(request.organization_id)
+    }
+});
+
+persistence.execute(request); // local Disk acceptance stays asynchronous
+console.log(persistence.bucketStatus); // separate remote backlog
+```
+
+`bucket` (or `buckets` / `bucketTargets`) may be a target, an array of targets,
+or a configuration with `targets` / `targetsByOrganization`. A target accepts
+`url` or `endpoint` plus `bucket`, `region`, `prefix`, and `credentials` (an
+object or async provider); AWS credential environment variables are used when
+credentials are omitted. Node's native `fetch` performs requests. Do not put
+long-lived credentials in source files.
+
+Reads check local Disk first and fetch from configured Bucket targets on a
+local miss, then cache the fetched value locally. Local `clear` only clears the
+local Disk cache. `cancel` removes matching work that has not started in the
+local Bucket queue; it cannot recall an in-flight HTTP request or coordinate
+cancellation across processes. The Bucket concurrency and debounce settings are
+per persistence instance, not a global rate limit. `idle()` includes both Disk
+and Bucket work and can remain pending while Bucket retries continue.
+
+The package remains published/imported as `@cocreate/disk` for compatibility;
+the Node server entry also exports `createPersistence` and `createBucketTarget`
+for explicit composition.
+
 ## Execute operations
 
 ```js

@@ -25,7 +25,9 @@
       "default": "./src/server.js"
     },
     "./server": "./src/server.js",
-    "./client": "./src/client.js"
+    "./client": "./src/client.js",
+    "./persistence": "./src/persistence.js",
+    "./bucket": "./src/bucket.js"
   },
   "files": [
     "src/",
